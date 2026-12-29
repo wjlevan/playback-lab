@@ -1,0 +1,12 @@
+# Keep generated output, caches and private inputs out of the tracked tree.
+__pycache__/
+*.py[cod]
+out/
+*.local
+.env
+*.log
+
+# Raw captures and generated media belong in private storage, never in Git.
+runs/
+captures/
+raw/
