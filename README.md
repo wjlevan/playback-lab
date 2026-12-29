@@ -1,19 +1,22 @@
 # playback-lab
 
-Local-only owned repository for reproducible offline playback comparisons. Its
-first command compares two trace runs offline, reports which evidence supports
-each difference, and abstains with an explicit reason when evidence is
-insufficient or inputs are not comparable.
+Did a playback change make things worse, and is the available evidence enough to
+say?
 
-Everything in the bundled example is **synthetic**. These checks establish
-calculator behavior and validation rules only; they are not player or device
-performance results and imply no release threshold.
+`playback-lab` compares two trace runs offline, reports which observations
+support each difference, and abstains with an explicit reason when evidence is
+missing or two runs are not comparable.
 
-## Offline setup and entry point
+All bundled examples are **synthetic**. They demonstrate calculator and
+validation behavior only, not player or device performance, and imply no release
+threshold or reliability claim.
 
-Requirements: Python 3.10 or newer and a POSIX shell (`./lab`). No network,
-package install, Android tooling, credentials, database or sibling checkout is
-needed. Standard library only; runtime bytecode writing is disabled.
+## Quick start: one offline command
+
+Requirements: Python 3.10 or newer and a POSIX shell (`./lab`). No install,
+network, credentials, Android tooling, database or sibling repository is
+needed. The tool uses the Python standard library only and writes no bytecode
+caches.
 
 From the repository root:
 
@@ -21,37 +24,59 @@ From the repository root:
 ./lab replay examples/paired-stall
 ```
 
-Expected synthetic result:
+Expected synthetic result (exit `0`):
 
 - `startup_ms`: baseline 800 ms, candidate 1000 ms, delta **+200 ms**
 - `rebuffer_ms`: baseline 400 ms, candidate 1200 ms, delta **+800 ms**
-- decision: `difference` (deltas are candidate minus baseline; positive means
-  more elapsed time)
+- decision: `difference`
+- `report_id`: `replay-a09cce608f0c7447`
 
-A retained incomplete synthetic example exercises abstention:
+Deltas are candidate minus baseline; positive means more elapsed time. The
+core output is:
+
+```text
+metric startup_ms (ms): baseline 800 ms -> candidate 1000 ms · delta +200 ms · ok
+metric rebuffer_ms (ms): baseline 400 ms -> candidate 1200 ms · delta +800 ms · ok
+decision: difference — candidate differs from baseline: startup_ms +200 ms, rebuffer_ms +800 ms
+```
+
+### Inconclusive counterexample
 
 ```sh
 ./lab replay examples/paired-stall-incomplete
 ```
 
-It exits `0`, retains the **+200 ms** startup delta, and reports `rebuffer_ms`
-as `inconclusive` because the candidate `rebuffer_end` event is missing and the
-run is marked incomplete. That is valid insufficient evidence, not corrupt
-input.
+This also exits `0` — the inputs are valid, but the evidence is incomplete:
 
-Machine report and concise summary can be saved to a fresh output directory:
+- `startup_ms`: baseline 800 ms, candidate 1000 ms, delta **+200 ms** retained
+- `rebuffer_ms`: `inconclusive` because the candidate is missing
+  `rebuffer_end` for an interruption beginning at 4000 ms
+- decision: `inconclusive`
+
+```text
+metric startup_ms (ms): baseline 800 ms -> candidate 1000 ms · delta +200 ms · ok
+metric rebuffer_ms (ms): baseline 400 ms -> candidate inconclusive (missing rebuffer_end for interruption beginning at 4000 ms) · delta n/a · inconclusive
+decision: inconclusive — comparison inconclusive: rebuffer_ms (candidate: missing rebuffer_end for interruption beginning at 4000 ms)
+```
+
+Valid but incomplete evidence is different from invalid data: malformed,
+corrupt or non-comparable inputs exit `2` with a diagnostic on standard error
+and write no fresh report. Consumers must inspect the decision, not only the
+exit code.
+
+### Saving reports
 
 ```sh
 ./lab replay examples/paired-stall --out out/paired-stall --json
 ```
 
-`--out DIR` writes `comparison.json` and `summary.txt` atomically. The canonical
-report excludes wall-clock timestamps, absolute paths and random output IDs, so
+`--out DIR` writes `comparison.json` and `summary.txt` atomically. Canonical
+reports exclude wall-clock timestamps, absolute paths and random output IDs, so
 repeat runs over the same inputs are byte-for-byte identical. `report_id` is a
 deterministic digest of the canonical report body. A replay report is derived
 evidence and never counts as a new trial.
 
-Exit status: `0` for a valid replay even when the conclusion is `inconclusive`;
+Exit status: `0` for a valid replay even when the decision is `inconclusive`;
 `2` for malformed, corrupt or non-comparable inputs with a diagnostic on
 standard error and no fresh report written.
 
@@ -86,7 +111,7 @@ Create a sealed pair directory outside the checkout:
 ```
 
 `new-pair` generates fresh immutable run IDs, seals both observation files
-(stamping `run_id`), computes the fixture and evidence SHA-256 digests, derives
+(stamping `run_id`), computes fixture and evidence SHA-256 digests, derives
 completion state from the events, and declares `build.id`/`build.revision` when
 the two supplied build values differ. Omit `--planned-window-end-ms` to use the
 largest observed elapsed time, or pass it to keep a planned window longer than
@@ -178,35 +203,105 @@ Malformed input fails validation with exit status `2` and no report:
   synthetic/device origins stay separate.
 
 Valid but insufficient evidence succeeds with exit status `0` and an
-`inconclusive` decision naming the affected metric and reason. Consumers must
-inspect the decision, not only the exit code. Examples include a missing
-rebuffer end, incomplete coverage, proxy-only first render, missing dropped
-frame samples or a counter reset. A well-formed zero delta requires complete
-coverage and comparable inputs.
+`inconclusive` decision naming the affected metric and reason. Examples include
+a missing rebuffer end, incomplete coverage, proxy-only first render, missing
+dropped-frame samples or a counter reset. A well-formed zero delta requires
+complete coverage and comparable inputs.
 
-## Repository layout and checks
+## Sharing a reproducible case safely
+
+A useful report is usually a tiny synthetic pair, not a raw capture. Include:
+
+1. The command, result decision and `report_id` (and `comparator_version`) from
+   `comparison.json`.
+2. Two short synthetic event sequences, or a minimal pair directory created
+   with `./lab new-pair` so identities and digests are generated.
+3. Expected versus actual metric values, delta, decision and exit status.
+4. Python version and OS family only.
+5. `comparison.json` and `summary.txt` produced from synthetic inputs.
+
+Before sharing, review the pair and reports:
+
+- Do not include raw traces, household names or titles, account or device
+  identifiers, server URLs, credentials/tokens, proprietary media, or local
+  absolute paths.
+- Treat everything you supply as shareable: `source`, `case`, `condition_id`,
+  build IDs, fixture metadata and settings appear in reports. Use synthetic or
+  pseudonymous values.
+- Reports omit wall-clock timestamps, absolute paths and random output IDs, but
+  they still contain the fields you supplied. Inspect before posting.
+- If a case depends on sensitive data, do not paste it. Describe the rule or
+  decision and construct minimal synthetic events that exercise the same
+  behavior. Keep the sensitive material local until a channel expressly
+  authorized by the maintainer is provided.
+
+## Support
+
+There is no guaranteed support channel, response time or compatibility
+commitment for this tool. No maintainer email address, chat room, issue tracker
+or security mailbox is created or implied by this document. If this copy was
+provided through a hosting service with an enabled issue tracker, use that for
+non-sensitive usage questions and minimal synthetic reproducers. Otherwise keep
+your notes with your local copy until a channel is expressly provided.
+
+## Contributing and conduct
+
+Contribution arrangements, review workflows and issue-tracker availability
+depend on where this copy is hosted; none is assumed here. Keep changes focused
+on the offline comparator, include offline tests, preserve versioned behavior
+and synthetic portability, and never include private traces or third-party
+material without compatible terms. See [CONTRIBUTING.md](CONTRIBUTING.md) for
+checks and conduct expectations.
+
+## Sensitive reports
+
+Do not post raw traces, tokens, account details, household viewing data or other
+sensitive material in a public issue or attach it to a synthetic example. If a
+release of the tool exposes private data or unsafe file behavior, keep details
+local and share only a minimal synthetic reproducer or short description of the
+affected command/rule. This document publishes no security address and makes no
+response-time promise; share sensitive material only through a channel that the
+maintainer or host explicitly provides after review. See
+[SECURITY.md](SECURITY.md).
+
+## License and attribution
+
+This is original work written for the offline playback comparison task. It uses
+only the Python standard library; no third-party code, media or traces are
+bundled, so no separate third-party NOTICE is required. It is independent of any
+player project and claims no upstream code or ownership.
+
+No license has been adopted for this source tree yet. Do not redistribute it
+unless a LICENSE file is present and grants the rights you need. See
+[CONTRIBUTING.md](CONTRIBUTING.md#license-and-contributions).
+
+## Repository layout and tests
 
 ```text
-lab                     shell entry point (python3 -B, no cache files)
-runner/                 CLI, integrity checks and error type
-metrics/                observation schema, per-run metrics, pair comparison
-reports/                deterministic human summary
-examples/paired-stall/  vetted synthetic worked example
-examples/template/      blank pair template with field/unit notes
-tests/                  standard-library unittest acceptance suite
+lab                         shell entry point (python3 -B, no cache files)
+runner/                     CLI, integrity checks and error type
+metrics/                    observation schema, per-run metrics, pair comparison
+reports/                    deterministic human summary
+examples/paired-stall/      synthetic worked example
+examples/paired-stall-incomplete/  synthetic abstention example
+examples/template/          blank pair template with field/unit notes
+tests/                      standard-library unittest acceptance suite
 ```
 
-Run the tests offline from the repository root:
+Run the offline test suite from the repository root:
 
 ```sh
 python3 -B -m unittest discover -s tests -v
 ```
 
-## Data exclusions and limitations
+The current suite runs 15 tests.
 
-This repository holds source, tests and explicitly reviewed portable synthetic
-examples only. Keep raw captures, private logs, device identifiers, local
-configuration, generated media and build caches outside the tree. No remote is
-configured; publication is a separate decision. The comparator does not map
+## Limitations and private data
+
+This repository holds source, tests and small portable synthetic examples only.
+Keep raw captures, private logs, device identifiers, local configuration,
+generated media and build caches outside the tree. The tool does not map
 unrelated monotonic clocks, infer player stalls from disconnected observers,
-treat every buffer event as a rebuffer, or set release thresholds.
+treat every buffer event as a rebuffer, or set release thresholds. It is an
+offline comparator and calculator check, not a player benchmark or device
+observer.
