@@ -1,0 +1,6 @@
+{
+  "case": "paired-stall",
+  "id": "paired-stall-fixture-v1",
+  "kind": "synthetic-events",
+  "revision": "1"
+}

@@ -1,0 +1,46 @@
+{
+  "acquisition": {
+    "kind": "synthetic",
+    "origin": "synthetic",
+    "parent_run_id": null
+  },
+  "build": {
+    "id": "your-build-a",
+    "revision": "1"
+  },
+  "case": {
+    "id": "your-case",
+    "revision": "1"
+  },
+  "completion": {
+    "reason": "fill events and run seal",
+    "state": "incomplete"
+  },
+  "condition_id": "your-condition",
+  "environment": {
+    "class": "synthetic",
+    "clock_id": "your-clock-ms"
+  },
+  "evidence": {
+    "observations": {
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "format": "jsonl",
+      "path": "events.jsonl"
+    }
+  },
+  "fixture": {
+    "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "id": "your-fixture-v1"
+  },
+  "planned_window": {
+    "end_ms": 10000,
+    "start_ms": 0
+  },
+  "run_id": "REPLACE-baseline",
+  "schema_version": "1.0",
+  "settings": {},
+  "time_anchors": {
+    "origin_elapsed_ms": 0,
+    "origin_event": "play_requested"
+  }
+}

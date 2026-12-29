@@ -1,0 +1,48 @@
+{
+  "acquisition": {
+    "kind": "synthetic",
+    "origin": "synthetic",
+    "parent_run_id": null
+  },
+  "build": {
+    "id": "synthetic-build-b",
+    "revision": "synthetic-r1"
+  },
+  "case": {
+    "id": "paired-stall",
+    "revision": "1"
+  },
+  "completion": {
+    "state": "complete"
+  },
+  "condition_id": "synthetic-shared-clock-ms",
+  "environment": {
+    "class": "synthetic",
+    "clock_id": "synthetic-clock-ms"
+  },
+  "evidence": {
+    "observations": {
+      "digest": "sha256:50ac9cc1436e757f1081d05b462077f86656f9e3a1f1888e72ed6f252d546252",
+      "format": "jsonl",
+      "path": "events.jsonl"
+    }
+  },
+  "fixture": {
+    "digest": "sha256:dd42e2699254ef54ba5523299f5001a0303f5eacaa49d0f0cac63eae36402a0c",
+    "id": "paired-stall-fixture-v1"
+  },
+  "planned_window": {
+    "end_ms": 10000,
+    "start_ms": 0
+  },
+  "run_id": "paired-stall-candidate-14ad51aa",
+  "schema_version": "1.0",
+  "settings": {
+    "subtitle_tracks": 0,
+    "workload": "synthetic-paired-stall"
+  },
+  "time_anchors": {
+    "origin_elapsed_ms": 0,
+    "origin_event": "play_requested"
+  }
+}

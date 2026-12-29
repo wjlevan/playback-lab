@@ -1,0 +1,5 @@
+#!/bin/sh
+# Local-only offline entry point for playback-lab. Standard library only.
+set -eu
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec python3 -B "$here/runner/cli.py" "$@"

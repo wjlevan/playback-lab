@@ -1,0 +1,5 @@
+{"elapsed_ms":0,"event":"play_requested","evidence_kind":"callback","quality":"exact","run_id":"paired-stall-candidate-14ad51aa","source":"player-callback","source_clock_id":"synthetic-clock-ms","source_seq":1}
+{"elapsed_ms":1000,"event":"first_frame_rendered","evidence_kind":"callback","quality":"exact","run_id":"paired-stall-candidate-14ad51aa","source":"player-callback","source_clock_id":"synthetic-clock-ms","source_seq":2}
+{"elapsed_ms":4000,"event":"rebuffer_begin","evidence_kind":"callback","quality":"exact","run_id":"paired-stall-candidate-14ad51aa","source":"player-callback","source_clock_id":"synthetic-clock-ms","source_seq":3}
+{"elapsed_ms":5200,"event":"rebuffer_end","evidence_kind":"callback","quality":"exact","run_id":"paired-stall-candidate-14ad51aa","source":"player-callback","source_clock_id":"synthetic-clock-ms","source_seq":4}
+{"elapsed_ms":10000,"event":"observation_complete","evidence_kind":"callback","quality":"exact","run_id":"paired-stall-candidate-14ad51aa","source":"player-callback","source_clock_id":"synthetic-clock-ms","source_seq":5}
