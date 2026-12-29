@@ -56,8 +56,7 @@ any host-provided moderation route that actually exists.
 
 ## License and contributions
 
-No license has been adopted for this source tree yet. Do not assume contribution
-terms, redistribution rights or a warranty until the owner adds an approved
-`LICENSE` file and any required notice. Only contribute material you have the
+This source tree is licensed under the MIT License; see [LICENSE](LICENSE) for
+the full copyright and permission notice. Only contribute material you have the
 right to share under compatible terms, and flag any attribution or notice
 question in your change description.

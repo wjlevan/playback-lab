@@ -271,9 +271,10 @@ only the Python standard library; no third-party code, media or traces are
 bundled, so no separate third-party NOTICE is required. It is independent of any
 player project and claims no upstream code or ownership.
 
-No license has been adopted for this source tree yet. Do not redistribute it
-unless a LICENSE file is present and grants the rights you need. See
-[CONTRIBUTING.md](CONTRIBUTING.md#license-and-contributions).
+Copyright (c) 2026 Walter Levan. This source tree is licensed under the MIT
+License; see [LICENSE](LICENSE) for the full copyright and permission notice.
+See [CONTRIBUTING.md](CONTRIBUTING.md#license-and-contributions) for
+contribution expectations.
 
 ## Repository layout and tests
 
