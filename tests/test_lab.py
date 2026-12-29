@@ -360,6 +360,15 @@ class PlaybackLabTests(unittest.TestCase):
             self.assertEqual(report["decision"]["metrics_inconclusive"], ["rebuffer_ms"])
             self.assertTrue((out / "comparison.json").is_file())
 
+    def test_retained_incomplete_example(self):
+        result = run_lab(["replay", str(REPO / "examples" / "paired-stall-incomplete"), "--json"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["metrics"]["startup_ms"]["delta"], 200)
+        self.assertEqual(report["metrics"]["rebuffer_ms"]["status"], "inconclusive")
+        self.assertIn("missing rebuffer_end", report["metrics"]["rebuffer_ms"]["reason"])
+        self.assertEqual(report["decision"]["outcome"], "inconclusive")
+
     def test_proxy_only_has_unknown_first_render(self):
         with tempfile.TemporaryDirectory() as tmp:
             baseline = base_events(startup=800, rebuffer=(4000, 4400))

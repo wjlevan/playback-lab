@@ -28,6 +28,17 @@ Expected synthetic result:
 - decision: `difference` (deltas are candidate minus baseline; positive means
   more elapsed time)
 
+A retained incomplete synthetic example exercises abstention:
+
+```sh
+./lab replay examples/paired-stall-incomplete
+```
+
+It exits `0`, retains the **+200 ms** startup delta, and reports `rebuffer_ms`
+as `inconclusive` because the candidate `rebuffer_end` event is missing and the
+run is marked incomplete. That is valid insufficient evidence, not corrupt
+input.
+
 Machine report and concise summary can be saved to a fresh output directory:
 
 ```sh

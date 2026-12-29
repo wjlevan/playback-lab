@@ -1,0 +1,14 @@
+{
+  "baseline_manifest": "baseline/run.json",
+  "candidate_manifest": "candidate/run.json",
+  "declared_variables": [
+    {
+      "baseline": "synthetic-build-a",
+      "candidate": "synthetic-build-b",
+      "field": "build.id",
+      "reason": "synthetic paired-stall example: later build"
+    }
+  ],
+  "pair_id": "paired-stall-incomplete",
+  "schema_version": "1.0"
+}
